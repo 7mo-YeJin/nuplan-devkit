@@ -26,6 +26,10 @@ from nuplan.planning.scenario_builder.nuplan_db.nuplan_scenario_utils import (
 from nuplan.planning.training.preprocessing.feature_builders.vector_builder_utils import get_neighbor_vector_map
 from nuplan.planning.utils.multithreading.worker_utils import WorkerPool, worker_map
 
+from pathlib import Path 
+from e2e_core.data_interface.transforms.obs_transform import Make2D, MakeEgoCentric
+from e2e_core.data_interface.episode_io import EpisodeIo
+
 logger = logging.getLogger(__name__)
 
 # Dictionary that holds a list of scenarios for each scenario type
@@ -206,6 +210,8 @@ def get_scenarios_from_db_file(params: GetScenariosFromDbFileParams) -> Scenario
                 sensor_root=params.sensor_root,
             )
         )
+
+        logger.info("----------------Find filtered Scenarios with token {}----------------".format(row["token"].hex()))
 
     return scenario_dict
 
@@ -667,6 +673,10 @@ def get_scenarios_from_log_file(parameters: List[GetScenariosFromDbFileParams]) 
     for parameter in parameters:
         this_dict = get_scenarios_from_db_file(parameter)
 
+        # #############################DEBUG Save as E2E Core##########################
+        # save_extracted_episodes(scenarios_map = this_dict, no_egocentric = False, ego_idx = 19)
+        # #############################################################################
+
         for key in this_dict:
             if key not in output_dict:
                 output_dict[key] = this_dict[key]
@@ -674,3 +684,48 @@ def get_scenarios_from_log_file(parameters: List[GetScenariosFromDbFileParams]) 
                 output_dict[key] += this_dict[key]
 
     return [output_dict]
+
+
+def save_extracted_episodes(
+    scenarios_map: ScenarioDict,
+    no_egocentric: bool = False,
+    ego_idx: int = 19
+) -> None:
+    """
+    对传进来的 scenarios_map（map_name -> List[NuPlanScenario]）逐个
+    调用 NuPlanExtractor.extract_data，做 2D + ego-centric（可选），
+    然后写到 output_base/<map_name>/<episode_id> 里。
+    """
+    """
+    延迟、动态导入 NuPlanExtractor
+    """
+    from importlib import import_module
+    mod = import_module('data_import_nuplan.np_converter_core')
+    NuPlanExtractor = mod.NuPlanExtractor
+
+    # Initialize extractor
+    try:
+        config = NuPlanExtractor.get_default_config()
+        extractor = NuPlanExtractor(config)
+    except Exception as e:
+        print(f"Failed to initialize extractor: {str(e)}")
+        return
+    make2d = Make2D()
+    make_ego = MakeEgoCentric(ego_idx)
+    output_base = (
+        # "/home/yejin10/ws/nuplan_transformed_into_e2e/filtered_demo"
+        "/home/yejin10/ws/nuplan_transformed_into_e2e"
+    )
+    os.makedirs(output_base, exist_ok=True)
+
+    for map_name, scenarios in scenarios_map.items():
+        for scenario in scenarios:
+            episode = extractor.extract_data_from_dataset(scenario)
+            if not no_egocentric:
+                episode = make2d(episode)
+                episode = make_ego(episode)
+
+            ep_dir = Path(output_base) / map_name / episode.episode_meta.episode_id
+            ep_dir.mkdir(parents=True, exist_ok=True)
+
+            EpisodeIo.write_episode(str(ep_dir), episode, {})
