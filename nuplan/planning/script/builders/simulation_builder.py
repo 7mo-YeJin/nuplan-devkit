@@ -1,6 +1,6 @@
 import logging
 import os
-from typing import List, Optional
+from typing import Any, List, Optional, Tuple, Dict
 
 from hydra.utils import instantiate
 from omegaconf import DictConfig
@@ -16,7 +16,7 @@ from nuplan.planning.simulation.callback.metric_callback import MetricCallback
 from nuplan.planning.simulation.callback.multi_callback import MultiCallback
 from nuplan.planning.simulation.controller.abstract_controller import AbstractEgoController
 from nuplan.planning.simulation.observation.abstract_observation import AbstractObservation
-from nuplan.planning.simulation.planner.abstract_planner import AbstractPlanner
+from nuplan.planning.simulation.planner.abstract_planner import AbstractPlanner, PlannerInput
 from nuplan.planning.simulation.runner.simulations_runner import SimulationRunner
 from nuplan.planning.simulation.simulation import Simulation
 from nuplan.planning.simulation.simulation_setup import SimulationSetup
@@ -24,6 +24,10 @@ from nuplan.planning.simulation.simulation_time_controller.abstract_simulation_t
     AbstractSimulationTimeController,
 )
 from nuplan.planning.utils.multithreading.worker_pool import WorkerPool
+
+from e2e_core.data_interface.transforms.obs_transform import Make2D, MakeEgoCentric
+from nuplan.planning.scenario_builder.nuplan_db.nuplan_scenario import NuPlanScenario
+from e2e_core.data_interface.core_container import CoreContainer  
 
 logger = logging.getLogger(__name__)
 
@@ -91,6 +95,19 @@ def build_simulations(
         else:
             planners = pre_built_planners
 
+        # # ##################################### add core to decoder ##################
+        # core = extract_core_for_scenario(scenario, no_egocentric=False, ego_idx=19)
+        # # planners: List[AbstractPlanner] = [
+        # #     CorePlannerWrapper(inner=p, core=core)
+        # #     for p in planners
+        # # ]
+
+        # # Perception
+        # observations: AbstractObservation = build_observations(cfg.observation, scenario=scenario)
+        # observations = ObsWithCore(observations, core)
+        
+        # # ############################################################################
+
         for planner in planners:
             # Ego Controller
             ego_controller: AbstractEgoController = instantiate(cfg.ego_controller, scenario=scenario)
@@ -102,7 +119,7 @@ def build_simulations(
 
             # Perception
             observations: AbstractObservation = build_observations(cfg.observation, scenario=scenario)
-
+            
             # Metric Engine
             metric_engine = metric_engines_map.get(scenario.scenario_type, None)
             if metric_engine is not None:
@@ -132,3 +149,112 @@ def build_simulations(
 
     logger.info('Building simulations...DONE!')
     return simulations
+
+
+# def extract_core_for_scenario(
+#     scenario: NuPlanScenario,
+#     no_egocentric: bool = False,
+#     ego_idx: int = 19,
+# ) -> CoreContainer:
+#     from importlib import import_module
+#     mod = import_module('data_import_nuplan.np_converter_core')
+#     NuPlanExtractor = mod.NuPlanExtractor
+
+#     config    = NuPlanExtractor.get_default_config()
+#     extractor = NuPlanExtractor(config)
+#     make2d    = Make2D()
+#     make_ego  = MakeEgoCentric(ego_idx)
+
+#     core = extractor.extract_data_from_dataset(scenario)
+#     if not no_egocentric:
+#         core = make2d(core)
+#         core = make_ego(core)
+#     return core
+
+
+# class CorePlannerWrapper(AbstractPlanner):
+#     """
+#     把 CoreContainer 注入给原生 planner 的 wrapper。
+#     同时 delegate 所有 AbstractPlanner 的抽象接口给 inner。
+#     """
+
+#     def __init__(self, inner: AbstractPlanner, core: CoreContainer):
+#         super().__init__()
+#         self.inner = inner
+#         self.core  = core
+
+#     @property
+#     def name(self) -> str:
+#         return self.inner.name
+
+#     @property
+#     def observation_type(self):
+#         return self.inner.observation_type
+    
+#     def initialize(self, scenario: Any, *args: Any, **kwargs: Any) -> Any:
+#         # 完全转给内部 planner
+#         return self.inner.initialize(scenario, *args, **kwargs)
+
+#     def compute_planner_trajectory(self, planner_input: PlannerInput) -> Any:
+#         trajectories, model_condition = self.inner.compute_planner_trajectory(planner_input)
+#         model_condition["core"] = self.core
+#         return trajectories, model_condition
+
+
+    # def plan(
+    #     self,
+    #     iteration: int,
+    #     frequency: float,
+    #     history: Any,
+    #     observations: Any,
+    #     *args: Any,
+    #     **kwargs: Any
+    # ) -> Tuple[Any, dict]:
+    #     # 调用原生 planner
+    #     trajectories, model_condition = self.inner.plan(
+    #         iteration, frequency, history, observations, *args, **kwargs
+    #     )
+
+    #     # 注入 core
+    #     model_condition["core"] = self.core
+
+    #     return trajectories, model_condition
+
+
+# class ObsWithCore(AbstractObservation):
+#     """
+#     Wrap an existing AbstractObservation and inject `core` into the
+#     dict returned by get_observation().
+#     """
+#     def __init__(self, inner: AbstractObservation, core: CoreContainer):
+#         self._inner = inner
+#         self._core = core
+
+#     @property
+#     def observation_type(self) -> str:
+#         # 一定要把这一项代理过去
+#         return self._inner.observation_type
+
+#     def initialize(self) -> None:
+#         return self._inner.initialize()
+
+#     def reset(self) -> None:
+#         return self._inner.reset()
+
+#     def update_observation(self) -> None:
+#         return self._inner.update_observation()
+
+#     def get_observation(self) -> Dict[str, Any]:
+#         inputs = self._inner.get_observation()
+#         # inputs["core"] = self._core
+#         setattr(inputs, 'core', self._core)
+#         return inputs
+
+#     def __call__(self, *args: Any, **kwargs: Any) -> Dict[str, Any]:
+#         inputs = self._inner(*args, **kwargs)
+#         inputs["core"] = self._core
+#         return inputs
+
+#     def __getattr__(self, name: str) -> Any:
+#         # 其他所有属性和方法都委托给 _inner
+#         return getattr(self._inner, name)

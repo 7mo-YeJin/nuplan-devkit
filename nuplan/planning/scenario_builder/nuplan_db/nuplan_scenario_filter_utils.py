@@ -9,7 +9,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 from enum import IntEnum
 from pathlib import Path
-from typing import Callable, Dict, List, Optional, Set, Union, cast
+from typing import Callable, Dict, List, Optional, Set, Union, cast, Any
 
 import numpy as np
 
@@ -29,6 +29,8 @@ from nuplan.planning.utils.multithreading.worker_utils import WorkerPool, worker
 from pathlib import Path 
 from e2e_core.data_interface.transforms.obs_transform import Make2D, MakeEgoCentric
 from e2e_core.data_interface.episode_io import EpisodeIo
+from e2e_core.data_interface.core_container import CoreContainer  
+from occ_preds.models.dataset.core_dataset import CoreDataset
 
 logger = logging.getLogger(__name__)
 
@@ -670,12 +672,17 @@ def get_scenarios_from_log_file(parameters: List[GetScenariosFromDbFileParams]) 
     :return: The extracted scenarios.
     """
     output_dict: ScenarioDict = {}
+    core_outputs: Dict[str, CoreContainer] = {}
     for parameter in parameters:
         this_dict = get_scenarios_from_db_file(parameter)
 
         # #############################DEBUG Save as E2E Core##########################
         # save_extracted_episodes(scenarios_map = this_dict, no_egocentric = False, ego_idx = 19)
         # #############################################################################
+
+        # ############################### rasterize map from core for guidance ###########################
+        # extract_core(scenarios_map = this_dict, no_egocentric = False, ego_idx = 19, core_outputs = core_outputs)
+        # ###################################################################################
 
         for key in this_dict:
             if key not in output_dict:
@@ -684,6 +691,36 @@ def get_scenarios_from_log_file(parameters: List[GetScenariosFromDbFileParams]) 
                 output_dict[key] += this_dict[key]
 
     return [output_dict]
+
+
+def extract_core(
+    scenarios_map: Dict[str, list[NuPlanScenario]],
+    no_egocentric: bool = False,
+    ego_idx: int = 19,
+    core_outputs: Dict[str, CoreContainer] = None,
+) -> Dict[str, CoreContainer]:
+    from importlib import import_module
+    mod = import_module('data_import_nuplan.np_converter_core')
+    NuPlanExtractor = mod.NuPlanExtractor
+
+    # 初始化 extractor
+    config = NuPlanExtractor.get_default_config()
+    extractor = NuPlanExtractor(config)
+
+    make2d = Make2D()
+    make_ego = MakeEgoCentric(ego_idx)
+
+    for _, scenarios in scenarios_map.items():
+        for scenario in scenarios:
+            ep: CoreContainer = extractor.extract_data_from_dataset(scenario)
+            if not no_egocentric:
+                ep = make2d(ep)
+                ep = make_ego(ep)
+            # 用 scenario.token 作为 key，保证一一对应
+            core_outputs[scenario.token] = ep
+
+    return core_outputs
+
 
 
 def save_extracted_episodes(
@@ -713,8 +750,8 @@ def save_extracted_episodes(
     make2d = Make2D()
     make_ego = MakeEgoCentric(ego_idx)
     output_base = (
-        # "/home/yejin10/ws/nuplan_transformed_into_e2e/filtered_demo"
-        "/home/yejin10/ws/nuplan_transformed_into_e2e"
+        "/home/yejin10/ws/nuplan_transformed_into_e2e/filtered_demo"
+        # "/home/yejin10/ws/nuplan_transformed_into_e2e"
     )
     os.makedirs(output_base, exist_ok=True)
 
@@ -725,7 +762,11 @@ def save_extracted_episodes(
                 episode = make2d(episode)
                 episode = make_ego(episode)
 
-            ep_dir = Path(output_base) / map_name / episode.episode_meta.episode_id
-            ep_dir.mkdir(parents=True, exist_ok=True)
-
-            EpisodeIo.write_episode(str(ep_dir), episode, {})
+            time_str = f"{episode.episode_meta.dt_object.hour:02d}_{episode.episode_meta.dt_object.minute:02d}_{episode.episode_meta.dt_object.second:02d}"
+            episode_folder = os.path.join(
+                                output_base,
+                                episode.episode_meta.region,
+                                time_str
+                            )
+            episode_folder.mkdir(parents=True, exist_ok=True)
+            EpisodeIo.write_episode(str(episode_folder), episode, {})
