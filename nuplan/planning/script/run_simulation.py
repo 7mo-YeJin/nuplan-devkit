@@ -104,6 +104,7 @@ def main(cfg: DictConfig) -> None:
     :param cfg: Configuration that is used to run the experiment.
         Already contains the changes merged from the experiment's config to default config.
     """
+    print(f">>> FINAL output_dir: {cfg.output_dir}")
     assert cfg.simulation_log_main_path is None, 'Simulation_log_main_path must not be set when running simulation.'
 
     # Execute simulation with preconfigured planner(s).

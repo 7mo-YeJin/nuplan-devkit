@@ -41,7 +41,7 @@ simulation_tile_style: Dict[str, Any] = {
     "video_button_margins": [5, 40, 5, 35],  # Top, right, bottom, left
     "frame_control_button_margins": [5, 19, 5, 35],  # Top, right, bottom, left
     "slider_margins": [5, 40, 0, 30],
-    "background_color": "#000000",
+    "background_color": "#FFFFFF",
     "mission_goal_color": "#00FF00",
     "mission_goal_alpha": 0.0,
     "mission_goal_line_width": 2,
@@ -49,32 +49,56 @@ simulation_tile_style: Dict[str, Any] = {
 }
 
 simulation_tile_trajectory_style: Dict[str, Any] = {
-    "ego": {"line_color": "#00C8C8", "line_alpha": 0.8, "line_width": 2},
-    "expert_ego": {"line_color": "#FA9600", "line_alpha": 0.8, "line_width": 2},
+    "ego": {"line_color": "#FF0000", "line_alpha": 0.9, "line_width": 3},  # red
+    "expert_ego": {"line_color": "#FF1493", "line_alpha": 0.8, "line_width": 2},
 }
 
 simulation_tile_agent_style: Dict[str, Any] = {
-    "ego": {"fill_color": "#FFFFFF", "fill_alpha": 1.0, "line_color": "#808080", "line_width": 2},
-    "vehicles": {"fill_color": "#84E573", "fill_alpha": 0.5, "line_color": "#84E573", "line_width": 1},
-    "pedestrians": {"fill_color": "#4D83E1", "fill_alpha": 0.5, "line_color": "#4D83E1", "line_width": 1},
-    "bicycles": {"fill_color": "#FF4D4D", "fill_alpha": 0.5, "line_color": "#FF4D4D", "line_width": 1},
-    "genericobjects": {"fill_color": "#AE4DFF", "fill_alpha": 0.5, "line_color": "#AE4DFF", "line_width": 1},
-    "traffic_cone": {"fill_color": "#FF9D4D", "fill_alpha": 0.5, "line_color": "#FF9D4D", "line_width": 1},
-    "barrier": {"fill_color": "#FFCC4D", "fill_alpha": 0.5, "line_color": "#FFCC4D", "line_width": 1},
-    "czone_sign": {"fill_color": "#00f6ff", "fill_alpha": 0.5, "line_color": "#00f6ff", "line_width": 1},
+    "ego": {"fill_color": "#BFBF00", "fill_alpha": 0.9, "line_color": "#BFBF00", "line_width": 2},  # YELLO-GREEN
+    "vehicles": {"fill_color": "#BF00BF", "fill_alpha": 0.7, "line_color": "#BF00BF", "line_width": 1},  # purple
+    "pedestrians": {"fill_color": "#00008B", "fill_alpha": 0.9, "line_color": "#00008B", "line_width": 1},
+    "bicycles": {"fill_color": "#00CED1", "fill_alpha": 0.9, "line_color": "#00CED1", "line_width": 1},
+    "genericobjects": {"fill_color": "#FF00FF", "fill_alpha": 0.6, "line_color": "#FF00FF", "line_width": 1},
+    "traffic_cone": {"fill_color": "#8B4513", "fill_alpha": 0.6, "line_color": "#8B4513", "line_width": 1},
+    "barrier": {"fill_color": "#FFA500", "fill_alpha": 0.6, "line_color": "#FFA500", "line_width": 1},
+    "czone_sign": {"fill_color": "#FF00FF", "fill_alpha": 0.6, "line_color": "#FF00FF", "line_width": 1},
 }
 
 simulation_map_layer_color: Dict[SemanticMapLayer, Any] = {
-    SemanticMapLayer.LANE: {"fill_color": "#4D6680", "fill_color_alpha": 0.5, "line_color": "#2d3ea7"},
-    SemanticMapLayer.WALKWAYS: {"fill_color": "#7e772e", "fill_color_alpha": 0.5, "line_color": "#7e772e"},
-    SemanticMapLayer.CARPARK_AREA: {"fill_color": "#ff7f00", "fill_color_alpha": 0.5, "line_color": "#ff7f00"},
-    SemanticMapLayer.PUDO: {"fill_color": "#AF75A7", "fill_color_alpha": 0.3, "line_color": "#AF75A7"},
-    SemanticMapLayer.INTERSECTION: {"fill_color": "#7C8691", "fill_color_alpha": 0.5, "line_color": "#2d3ea7"},
-    SemanticMapLayer.STOP_LINE: {"fill_color": "#FF0101", "fill_color_alpha": 0.5, "line_color": "#FF0101"},
-    SemanticMapLayer.CROSSWALK: {"fill_color": "#B5B5B5", "fill_color_alpha": 0.3, "line_color": "#B5B5B5"},
-    SemanticMapLayer.ROADBLOCK: {"fill_color": "#0000C0", "fill_color_alpha": 0.2, "line_color": "#0000C0"},
-    SemanticMapLayer.BASELINE_PATHS: {"line_color": "#CBCBCB", "line_color_alpha": 1.0},
-    SemanticMapLayer.LANE_CONNECTOR: {"line_color": "#CBCBCB", "line_color_alpha": 1.0},
+        SemanticMapLayer.LANE: {
+        "fill_color": "#DFF5E1",          # light green
+        "fill_color_alpha": 0.6,           
+        "line_color": "#2D3EA7",           # blue
+        "line_color_alpha": 1.0,           
+        "line_width": 2,                  
+    },
+    SemanticMapLayer.WALKWAYS: {
+        "fill_color": "#EEEEEE", "fill_color_alpha": 0.5, "line_color": "#AAAAAA"
+    },
+    SemanticMapLayer.CARPARK_AREA: {
+        "fill_color": "#DDDDDD", "fill_color_alpha": 0.5, "line_color": "#AAAAAA"
+    },
+    SemanticMapLayer.PUDO: {
+        "fill_color": "#CCCCCC", "fill_color_alpha": 0.5, "line_color": "#AAAAAA"
+    },
+    SemanticMapLayer.INTERSECTION: {
+        "fill_color": "#EEEEEE", "fill_color_alpha": 0.5, "line_color": "#AAAAAA"
+    },
+    SemanticMapLayer.STOP_LINE: {
+        "fill_color": "#FF0000", "fill_color_alpha": 0.8, "line_color": "#FF0000"
+    },
+    SemanticMapLayer.CROSSWALK: {
+        "fill_color": "#A9A9A9", "fill_color_alpha": 0.5, "line_color": "#A9A9A9"
+    },
+    SemanticMapLayer.ROADBLOCK: {
+        "fill_color": "#BBBBBB", "fill_color_alpha": 0.2, "line_color": "#BBBBBB"
+    },
+    SemanticMapLayer.BASELINE_PATHS: {
+        "line_color": "#2D3EA7", "line_color_alpha": 1.0
+    },
+    SemanticMapLayer.LANE_CONNECTOR: {
+        "line_color": "#2D3EA7", "line_color_alpha": 1.0
+    },
 }
 
 configuration_tab_style: Dict[str, Any] = {

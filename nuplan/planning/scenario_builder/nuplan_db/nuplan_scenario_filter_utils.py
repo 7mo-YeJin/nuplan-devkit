@@ -213,7 +213,7 @@ def get_scenarios_from_db_file(params: GetScenariosFromDbFileParams) -> Scenario
             )
         )
 
-        logger.info("----------------Find filtered Scenarios with token {}----------------".format(row["token"].hex()))
+        # logger.info("----------------Find filtered Scenarios with token {}----------------".format(row["token"].hex()))
 
     return scenario_dict
 
