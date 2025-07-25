@@ -49,12 +49,12 @@ simulation_tile_style: Dict[str, Any] = {
 }
 
 simulation_tile_trajectory_style: Dict[str, Any] = {
-    "ego": {"line_color": "#FF0000", "line_alpha": 0.9, "line_width": 3},  # red
-    "expert_ego": {"line_color": "#FF1493", "line_alpha": 0.8, "line_width": 2},
+    "ego": {"line_color": "#00C6F8", "line_alpha": 0.9, "line_width": 3},  # red
+    "expert_ego": {"line_color": "#F58C02", "line_alpha": 0.9, "line_width": 2},
 }
 
 simulation_tile_agent_style: Dict[str, Any] = {
-    "ego": {"fill_color": "#BFBF00", "fill_alpha": 0.9, "line_color": "#BFBF00", "line_width": 2},  # YELLO-GREEN
+    "ego": {"fill_color": "#0C74FC", "fill_alpha": 0.9, "line_color": "#FFFFFF", "line_width": 2},  # YELLO-GREEN
     "vehicles": {"fill_color": "#BF00BF", "fill_alpha": 0.7, "line_color": "#BF00BF", "line_width": 1},  # purple
     "pedestrians": {"fill_color": "#00008B", "fill_alpha": 0.9, "line_color": "#00008B", "line_width": 1},
     "bicycles": {"fill_color": "#00CED1", "fill_alpha": 0.9, "line_color": "#00CED1", "line_width": 1},

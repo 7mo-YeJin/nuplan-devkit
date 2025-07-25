@@ -677,11 +677,11 @@ def get_scenarios_from_log_file(parameters: List[GetScenariosFromDbFileParams]) 
         this_dict = get_scenarios_from_db_file(parameter)
 
         # #############################DEBUG Save as E2E Core##########################
-        # save_extracted_episodes(scenarios_map = this_dict, no_egocentric = False, ego_idx = 19)
+        # save_extracted_episodes(scenarios_map = this_dict, no_egocentric = False, ego_idx = 20)
         # #############################################################################
 
         # ############################### rasterize map from core for guidance ###########################
-        # extract_core(scenarios_map = this_dict, no_egocentric = False, ego_idx = 19, core_outputs = core_outputs)
+        # extract_core(scenarios_map = this_dict, no_egocentric = False, ego_idx = 20, core_outputs = core_outputs)
         # ###################################################################################
 
         for key in this_dict:
@@ -696,7 +696,7 @@ def get_scenarios_from_log_file(parameters: List[GetScenariosFromDbFileParams]) 
 def extract_core(
     scenarios_map: Dict[str, list[NuPlanScenario]],
     no_egocentric: bool = False,
-    ego_idx: int = 19,
+    ego_idx: int = 20,
     core_outputs: Dict[str, CoreContainer] = None,
 ) -> Dict[str, CoreContainer]:
     from importlib import import_module
@@ -726,7 +726,7 @@ def extract_core(
 def save_extracted_episodes(
     scenarios_map: ScenarioDict,
     no_egocentric: bool = False,
-    ego_idx: int = 19
+    ego_idx: int = 20
 ) -> None:
     """
     对传进来的 scenarios_map（map_name -> List[NuPlanScenario]）逐个
@@ -762,7 +762,8 @@ def save_extracted_episodes(
                 episode = make2d(episode)
                 episode = make_ego(episode)
 
-            time_str = f"{episode.episode_meta.dt_object.hour:02d}_{episode.episode_meta.dt_object.minute:02d}_{episode.episode_meta.dt_object.second:02d}"
+            time_str = episode.episode_meta.meta[0]["dt_str"]
+            # time_str = f"{episode.episode_meta.dt_object.hour:02d}_{episode.episode_meta.dt_object.minute:02d}_{episode.episode_meta.dt_object.second:02d}"
             episode_folder = os.path.join(
                                 output_base,
                                 episode.episode_meta.region,
