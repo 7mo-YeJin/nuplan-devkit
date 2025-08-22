@@ -51,8 +51,8 @@ def calculate_ego_progress_to_goal(ego_states: List[EgoState], goal: StateSE2) -
     :return Progress towards goal.
     """
     if len(ego_states) > 1:
-        start_distance = ego_states[0].rear_axle.distance_to(goal)
-        end_distance = ego_states[-1].rear_axle.distance_to(goal)
+        start_distance = ego_states[0].center.distance_to(goal)
+        end_distance = ego_states[-1].center.distance_to(goal)
         return start_distance - end_distance
     elif len(ego_states) == 1:
         return 0.0
@@ -67,7 +67,7 @@ def get_ego_distance_to_goal(ego_states: List[EgoState], goal: StateSE2) -> List
     :param goal: goal
     :return A list of euclidean distance.
     """
-    distances = [ego_state.rear_axle.distance_to(goal) for ego_state in ego_states]
+    distances = [ego_state.center.distance_to(goal) for ego_state in ego_states]
 
     if len(distances) == 0:
         distances = [np.nan]
@@ -150,7 +150,7 @@ def extract_ego_center(ego_states: List[EgoState]) -> List[Point2D]:
     :param ego_states: list of ego states
     :return List of ego center positions.
     """
-    xy_poses: List[Point2D] = [ego_state.rear_axle.point for ego_state in ego_states]
+    xy_poses: List[Point2D] = [ego_state.center.point for ego_state in ego_states]
     return xy_poses
 
 
@@ -160,7 +160,7 @@ def extract_ego_center_with_heading(ego_states: List[EgoState]) -> List[StateSE2
     :param ego_states: list of ego states
     :return a list of StateSE2.
     """
-    xy_poses_and_heading: List[StateSE2] = [ego_state.rear_axle for ego_state in ego_states]
+    xy_poses_and_heading: List[StateSE2] = [ego_state.center for ego_state in ego_states]
     return xy_poses_and_heading
 
 
