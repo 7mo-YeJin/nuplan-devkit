@@ -309,15 +309,15 @@ class EgoStatePlot(BaseScenarioPlot):
                 corner_ys.append(corner_ys[0])
                 source = ColumnDataSource(
                     dict(
-                        center_x=[ego_pose.rear_axle.x],
-                        center_y=[ego_pose.rear_axle.y],
+                        center_x=[ego_pose.center.x],
+                        center_y=[ego_pose.center.y],
                         velocity_x=[dynamic_car_state.rear_axle_velocity_2d.x],
                         velocity_y=[dynamic_car_state.rear_axle_velocity_2d.y],
                         speed=[dynamic_car_state.speed],
                         acceleration_x=[dynamic_car_state.rear_axle_acceleration_2d.x],
                         acceleration_y=[dynamic_car_state.rear_axle_acceleration_2d.y],
                         acceleration=[dynamic_car_state.acceleration],
-                        heading=[ego_pose.rear_axle.heading],
+                        heading=[ego_pose.center.heading],
                         steering_angle=[sample.ego_state.tire_steering_angle],
                         yaw_rate=[sample.ego_state.dynamic_car_state.angular_velocity],
                         xs=[[[corner_xs]]],
@@ -387,8 +387,8 @@ class EgoStateTrajectoryPlot(BaseScenarioPlot):
                 x_coords = []
                 y_coords = []
                 for state in trajectory:
-                    x_coords.append(state.rear_axle.x)
-                    y_coords.append(state.rear_axle.y)
+                    x_coords.append(state.center.x)
+                    y_coords.append(state.center.y)
 
                 source = ColumnDataSource(dict(xs=x_coords, ys=y_coords))
                 self.data_sources[frame_index] = source

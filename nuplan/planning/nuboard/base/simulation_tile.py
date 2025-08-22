@@ -65,8 +65,8 @@ def extract_source_from_states(states: List[EgoState]) -> ColumnDataSource:
     x_coords = []
     y_coords = []
     for state in states:
-        x_coords.append(state.rear_axle.x)
-        y_coords.append(state.rear_axle.y)
+        x_coords.append(state.center.x)
+        y_coords.append(state.center.y)
     source = ColumnDataSource(dict(xs=x_coords, ys=y_coords))
     return source
 
